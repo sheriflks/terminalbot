@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;background:#1a1a2e;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}
+.msg{text-align:center}
+iframe{border:none;width:100vw;height:100vh;position:fixed;top:0;left:0}
+</style>
+</head>
+<body>
+<div class="msg" id="status">⏳ Connecting...</div>
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+fetch('/api/terminal', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({initData: tg.initData})
+}).then(r => r.json()).then(data => {
+  if (data.url) {
+    document.getElementById('status').remove();
+    const iframe = document.createElement('iframe');
+    iframe.src = data.url;
+    iframe.allow = 'clipboard-read; clipboard-write';
+    document.body.appendChild(iframe);
+  } else {
+    document.getElementById('status').textContent = '❌ ' + (data.error || 'Auth failed');
+  }
+}).catch(e => {
+  document.getElementById('status').textContent = '❌ Connection error';
+});
+</script>
+</body>
+</html>
